@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ teacher.user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chalkboard-teacher"></i> {{ teacher.user.get_full_name }}</h1>
+    <div>
+        <a href="{% url 'teacher_edit' teacher.id %}" class="btn btn-warning"><i class="fas fa-edit"></i> Edit</a>
+        <a href="{% url 'teacher_delete' teacher.id %}" class="btn btn-danger"><i class="fas fa-trash"></i> Delete</a>
+        <a href="{% url 'teacher_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width:120px;height:120px;font-size:2.5rem;">
+                    {{ teacher.user.first_name|first }}{{ teacher.user.last_name|first }}
+                </div>
+                <h4>{{ teacher.user.get_full_name }}</h4>
+                <span class="badge bg-primary">{{ teacher.employee_id }}</span>
+                <p class="mt-2"><span class="badge bg-info">{{ teacher.qualification }}</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Personal Information</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3"><strong>Email:</strong> {{ teacher.user.email }}</div>
+                    <div class="col-md-6 mb-3"><strong>Phone:</strong> {{ teacher.user.phone_number|default:"-" }}</div>
+                    <div class="col-md-6 mb-3"><strong>Date of Birth:</strong> {{ teacher.date_of_birth }}</div>
+                    <div class="col-md-6 mb-3"><strong>Gender:</strong> {{ teacher.get_gender_display }}</div>
+                    <div class="col-md-6 mb-3"><strong>National ID:</strong> {{ teacher.national_id|default:"-" }}</div>
+                    <div class="col-md-6 mb-3"><strong>Employment Type:</strong> {{ teacher.get_employment_type_display }}</div>
+                    <div class="col-md-6 mb-3"><strong>Experience:</strong> {{ teacher.experience_years }} years</div>
+                    <div class="col-md-6 mb-3"><strong>Date Joined:</strong> {{ teacher.date_joined }}</div>
+                    <div class="col-md-6 mb-3"><strong>Specialization:</strong> {{ teacher.specialization|default:"-" }}</div>
+                    <div class="col-12 mb-3"><strong>Address:</strong> {{ teacher.address }}, {{ teacher.city }}, {{ teacher.state }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header">Assigned Subjects & Classes</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Subjects</h6>
+                        {% for subject in teacher.subjects.all %}
+                        <span class="badge bg-info mb-1">{{ subject.name }}</span>
+                        {% empty %}
+                        <p class="text-muted">No subjects assigned</p>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Classes</h6>
+                        {% for class in teacher.classes.all %}
+                        <span class="badge bg-success mb-1">{{ class.name }}</span>
+                        {% empty %}
+                        <p class="text-muted">No classes assigned</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Report Card - {{ student.user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-file-alt"></i> Report Card</h1>
+    <a href="javascript:window.print()" class="btn btn-primary"><i class="fas fa-print"></i> Print</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <select name="exam" class="form-control" onchange="this.form.submit()">
+                    <option value="">Select Exam</option>
+                    {% for exam in exams %}
+                    <option value="{{ exam.id }}" {% if selected_exam == exam.id|stringformat:"s" %}selected{% endif %}>{{ exam.name }} - {{ exam.get_term_display }} {{ exam.academic_year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if exam %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header text-center bg-primary text-white">
+                <h3 class="mb-0">{{ student.user.get_full_name }}</h3>
+                <small>{{ exam.name }} - {{ exam.get_term_display }} {{ exam.academic_year }}</small>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-3"><strong>Student:</strong> {{ student.user.get_full_name }}</div>
+                    <div class="col-md-3"><strong>Admission No:</strong> {{ student.admission_number }}</div>
+                    <div class="col-md-3"><strong>Class:</strong> {{ student.class_grade.name }}</div>
+                    <div class="col-md-3"><strong>Section:</strong> {{ student.section.name|default:"-" }}</div>
+                </div>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Marks Obtained</th>
+                                <th>Max Marks</th>
+                                <th>Grade</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in results %}
+                            <tr>
+                                <td>{{ result.subject.name }}</td>
+                                <td>{{ result.marks_obtained }}</td>
+                                <td>{{ result.subject.max_marks }}</td>
+                                <td><span class="badge bg-{% if result.grade == 'A' %}success{% elif result.grade == 'F' %}danger{% else %}primary{% endif %} fs-6">{{ result.grade }}</span></td>
+                                <td>{{ result.remarks|default:"-" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td><strong>Total</strong></td>
+                                <td><strong>{{ total_marks }}</strong></td>
+                                <td><strong>{{ total_possible }}</strong></td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white text-center">
+                            <div class="card-body py-3">
+                                <h5>{{ percentage }}%</h5>
+                                <small>Percentage</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white text-center">
+                            <div class="card-body py-3">
+                                <h5>{{ gpa }}</h5>
+                                <small>GPA (4.0)</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white text-center">
+                            <div class="card-body py-3">
+                                <h5>{{ grade }}</h5>
+                                <small>Overall Grade</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white text-center">
+                            <div class="card-body py-3">
+                                <h5>{{ results|length }}</h5>
+                                <small>Subjects</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-muted text-center">
+                Generated on {% now "F d, Y" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center text-muted py-5">
+        <i class="fas fa-file-alt fa-3x mb-3"></i>
+        <p>Select an exam to generate report card</p>
+    </div>
+</div>
+{% endif %}
+
+{% block extra_css %}
+<style>
+@media print {
+    .topbar, #sidebar, .page-header, .card.mb-4, footer, .btn { display: none !important; }
+    #content { margin-left: 0 !important; }
+}
+</style>
+{% endblock %}
+{% endblock %}

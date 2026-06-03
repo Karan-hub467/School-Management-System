@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Timetable{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-calendar-alt"></i> Timetable</h1>
+    {% if user.is_admin or user.is_superuser %}
+    <a href="{% url 'timetable_add' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Entry</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="GET" class="row g-3 mb-3">
+            <div class="col-md-4">
+                <select name="class" class="form-control">
+                    <option value="">All Classes</option>
+                    {% for c in classes %}
+                    <option value="{{ c.id }}" {% if selected_class == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="day" class="form-control">
+                    <option value="">All Days</option>
+                    {% for day_key, day_label in days %}
+                    <option value="{{ day_key }}" {% if selected_day == day_key %}selected{% endif %}>{{ day_label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i></button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                        <th>Day</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Room</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in timetables %}
+                    <tr>
+                        <td>{{ t.class_grade.name }}{% if t.section %} - {{ t.section.name }}{% endif %}</td>
+                        <td>{{ t.subject.name }}</td>
+                        <td>{{ t.teacher.get_full_name }}</td>
+                        <td><span class="badge bg-primary">{{ t.get_day_of_week_display }}</span></td>
+                        <td>{{ t.start_time|time:"H:i" }}</td>
+                        <td>{{ t.end_time|time:"H:i" }}</td>
+                        <td>{{ t.room|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'timetable_edit' t.id %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'timetable_delete' t.id %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted">No timetable entries</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

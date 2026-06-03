@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Academic Report{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-graduation-cap"></i> Academic Report</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <select name="exam" class="form-control">
+                    <option value="">Select Exam</option>
+                    {% for exam in exams %}
+                    <option value="{{ exam.id }}" {% if selected_exam == exam.id|stringformat:"s" %}selected{% endif %}>{{ exam.name }} - {{ exam.class_grade.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="class" class="form-control">
+                    <option value="">All Classes</option>
+                    {% for c in classes %}
+                    <option value="{{ c.id }}" {% if selected_class == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if students_data %}
+<div class="card">
+    <div class="card-header">Results for {{ exam.name }}</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        {% for subject in exam.class_grade.subjects.all %}
+                        <th>{{ subject.code }}</th>
+                        {% endfor %}
+                        <th>Total</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in students_data %}
+                    <tr>
+                        <td>{{ item.student.user.get_full_name }}</td>
+                        {% for result in item.results %}
+                        <td>{{ result.marks_obtained }} <span class="badge bg-{% if result.grade == 'A' %}success{% elif result.grade == 'F' %}danger{% else %}primary{% endif %}">{{ result.grade }}</span></td>
+                        {% endfor %}
+                        <td><strong>{{ item.total_marks }}</strong></td>
+                        <td>
+                            {% if item.percentage >= 80 %}
+                            <span class="badge bg-success">{{ item.percentage|floatformat:1 }}%</span>
+                            {% elif item.percentage >= 60 %}
+                            <span class="badge bg-warning">{{ item.percentage|floatformat:1 }}%</span>
+                            {% else %}
+                            <span class="badge bg-danger">{{ item.percentage|floatformat:1 }}%</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center text-muted py-5">
+        <i class="fas fa-chart-bar fa-3x mb-3"></i>
+        <p>Select an exam to view results</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

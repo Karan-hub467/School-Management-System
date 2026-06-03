@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} Teacher{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if object %}Edit{% else %}Add New{% endif %} Teacher</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <h5>Account Details</h5>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">First Name *</label>
+                    {{ form.first_name }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Last Name *</label>
+                    {{ form.last_name }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Username *</label>
+                    {{ form.username }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email *</label>
+                    {{ form.email }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Password {% if not object %}*{% endif %}</label>
+                    {{ form.password }}
+                    {% if object %}<small class="text-muted">Leave blank to keep current</small>{% endif %}
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <h5>Personal Details</h5>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Date of Birth *</label>
+                    {{ form.date_of_birth }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Gender *</label>
+                    {{ form.gender }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">National ID</label>
+                    {{ form.national_id }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Emergency Contact</label>
+                    {{ form.emergency_contact }}
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <h5>Professional</h5>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Qualification *</label>
+                    {{ form.qualification }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Specialization</label>
+                    {{ form.specialization }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Experience (years)</label>
+                    {{ form.experience_years }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Employment Type</label>
+                    {{ form.employment_type }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label">Active</label>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <h5>Assignments</h5>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Subjects</label>
+                    {{ form.subjects }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Classes</label>
+                    {{ form.classes }}
+                </div>
+            </div>
+            <hr>
+            <div class="row">
+                <h5>Address</h5>
+                <div class="col-12 mb-3">
+                    <label class="form-label">Address</label>
+                    {{ form.address }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">City</label>
+                    {{ form.city }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">State</label>
+                    {{ form.state }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Postal Code</label>
+                    {{ form.postal_code }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">{% if object %}Update{% else %}Save{% endif %} Teacher</button>
+            <a href="{% url 'teacher_list' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

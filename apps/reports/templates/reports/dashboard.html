@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chart-bar"></i> Reports Dashboard</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-calendar-check fa-3x text-primary mb-3"></i>
+                <h4>Attendance Report</h4>
+                <p class="text-muted">View monthly attendance summaries for students and classes</p>
+                <a href="{% url 'report_attendance' %}" class="btn btn-primary">View Report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-graduation-cap fa-3x text-success mb-3"></i>
+                <h4>Academic Report</h4>
+                <p class="text-muted">View exam results, grade distributions, and performance analytics</p>
+                <a href="{% url 'report_academic' %}" class="btn btn-success">View Report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-money-check fa-3x text-warning mb-3"></i>
+                <h4>Fee Report</h4>
+                <p class="text-muted">View fee collection status, outstanding balances, and payment history</p>
+                <a href="{% url 'report_fee' %}" class="btn btn-warning">View Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

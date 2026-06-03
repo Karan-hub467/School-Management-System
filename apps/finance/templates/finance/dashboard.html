@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Finance Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-money-bill"></i> Finance Dashboard</h1>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                <i class="fas fa-hand-holding-usd"></i>
+            </div>
+            <div class="stat-info">
+                <h3>KSh {{ total_collected|floatformat:0 }}</h3>
+                <p>Total Collected</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="stat-info">
+                <h3>KSh {{ total_outstanding|floatformat:0 }}</h3>
+                <p>Outstanding Balance</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <div class="stat-info">
+                <h3>KSh {{ total_expenses|floatformat:0 }}</h3>
+                <p>Total Expenses</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                Recent Payments
+                <a href="{% url 'payment_list' %}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Receipt</th>
+                                <th>Student</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in recent_payments %}
+                            <tr>
+                                <td>{{ p.receipt_number }}</td>
+                                <td>{{ p.student.user.get_full_name }}</td>
+                                <td><strong>KSh {{ p.amount_paid }}</strong></td>
+                                <td>{{ p.get_payment_method_display }}</td>
+                                <td>{{ p.payment_date|date:"d/m/Y" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted">No payments</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                Recent Expenses
+                <a href="{% url 'expense_list' %}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for e in recent_expenses %}
+                            <tr>
+                                <td>{{ e.title }}</td>
+                                <td><span class="badge bg-info">{{ e.get_category_display }}</span></td>
+                                <td><strong>KSh {{ e.amount }}</strong></td>
+                                <td>{{ e.date|date:"d/m/Y" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">No expenses</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Take Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-clipboard-check"></i> Take Attendance</h1>
+</div>
+
+{% if not students %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="col-md-4">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Load Students</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-header">
+        Attendance for {{ attendance_date|date:"l, F d, Y" }}
+        {% if selected_class %} - {{ selected_class.name }}{% endif %}
+        {% if selected_subject %} - {{ selected_subject.name }}{% endif %}
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{% url 'save_attendance' %}">
+            {% csrf_token %}
+            <input type="hidden" name="date" value="{{ attendance_date|date:'Y-m-d' }}">
+            <input type="hidden" name="class_id" value="{{ selected_class.id }}">
+            <input type="hidden" name="subject_id" value="{{ selected_subject.id }}">
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Admission No</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ student.user.get_full_name }}</td>
+                            <td>{{ student.admission_number }}</td>
+                            <td>
+                                <input type="hidden" name="student_ids" value="{{ student.id }}">
+                                <select name="status_{{ student.id }}" class="form-control form-control-sm">
+                                    <option value="present" {% if student.id in existing_attendance %}selected{% endif %}>Present</option>
+                                    <option value="absent">Absent</option>
+                                    <option value="late">Late</option>
+                                    <option value="excused">Excused</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" name="remarks_{{ student.id }}" class="form-control form-control-sm" placeholder="Optional">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Attendance</button>
+            <a href="{% url 'attendance_list' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

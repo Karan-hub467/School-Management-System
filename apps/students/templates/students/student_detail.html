@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-user-graduate"></i> {{ student.user.get_full_name }}</h1>
+    <div>
+        <a href="{% url 'student_edit' student.id %}" class="btn btn-warning"><i class="fas fa-edit"></i> Edit</a>
+        {% if user.is_admin or user.is_superuser %}
+        <a href="{% url 'student_delete' student.id %}" class="btn btn-danger"><i class="fas fa-trash"></i> Delete</a>
+        {% endif %}
+        <a href="{% url 'student_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if student.user.profile_picture %}
+                <img src="{{ student.user.profile_picture.url }}" class="rounded-circle mb-3" width="120" height="120" style="object-fit:cover;">
+                {% else %}
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width:120px;height:120px;font-size:2.5rem;">
+                    {{ student.user.first_name|first }}{{ student.user.last_name|first }}
+                </div>
+                {% endif %}
+                <h4>{{ student.user.get_full_name }}</h4>
+                <span class="badge bg-primary">{{ student.admission_number }}</span>
+                <p class="mt-2">
+                    <span class="badge bg-info">{{ student.class_grade.name|default:"No Class" }}</span>
+                    <span class="badge bg-secondary">{{ student.section.name|default:"-" }}</span>
+                </p>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header">Quick Links</div>
+            <div class="card-body">
+                <a href="{% url 'student_document_add' student.id %}" class="btn btn-sm btn-outline-primary w-100 mb-2">
+                    <i class="fas fa-upload"></i> Upload Document
+                </a>
+                <a href="{% url 'report_card' student.id %}" class="btn btn-sm btn-outline-success w-100 mb-2">
+                    <i class="fas fa-file-alt"></i> Report Card
+                </a>
+                <a href="#" class="btn btn-sm btn-outline-info w-100">
+                    <i class="fas fa-envelope"></i> Send Message
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Personal Information</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3"><strong>Full Name:</strong> {{ student.user.get_full_name }}</div>
+                    <div class="col-md-6 mb-3"><strong>Email:</strong> {{ student.user.email|default:"-" }}</div>
+                    <div class="col-md-6 mb-3"><strong>Date of Birth:</strong> {{ student.date_of_birth }}</div>
+                    <div class="col-md-6 mb-3"><strong>Gender:</strong> {{ student.get_gender_display }}</div>
+                    <div class="col-md-6 mb-3"><strong>Blood Group:</strong> {{ student.blood_group|default:"-" }}</div>
+                    <div class="col-md-6 mb-3"><strong>Nationality:</strong> {{ student.nationality }}</div>
+                    <div class="col-md-6 mb-3"><strong>Admission Date:</strong> {{ student.admission_date }}</div>
+                    <div class="col-md-6 mb-3"><strong>Academic Year:</strong> {{ student.academic_year|default:"-" }}</div>
+                    <div class="col-md-6 mb-3"><strong>Previous School:</strong> {{ student.previous_school|default:"-" }}</div>
+                    <div class="col-12 mb-3"><strong>Address:</strong> {{ student.address }}, {{ student.city }}, {{ student.state }}</div>
+                    {% if student.medical_info %}
+                    <div class="col-12 mb-3"><strong>Medical Info:</strong> {{ student.medical_info }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Parent / Guardian</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6"><strong>Parent:</strong> {{ student.parent.get_full_name|default:"-" }}</div>
+                    <div class="col-md-6"><strong>Parent Phone:</strong> {{ student.parent_phone|default:"-" }}</div>
+                    <div class="col-md-6"><strong>Parent Email:</strong> {{ student.parent_email|default:"-" }}</div>
+                    <div class="col-md-6"><strong>Emergency Contact:</strong> {{ student.emergency_contact|default:"-" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Exam Results</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Exam</th>
+                                <th>Subject</th>
+                                <th>Marks</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in exam_results %}
+                            <tr>
+                                <td>{{ result.exam.name }}</td>
+                                <td>{{ result.subject.name }}</td>
+                                <td>{{ result.marks_obtained }}/{{ result.subject.max_marks }}</td>
+                                <td><span class="badge bg-{% if result.grade == 'A' %}success{% elif result.grade == 'F' %}danger{% else %}primary{% endif %}">{{ result.grade }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">No results</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Documents</div>
+            <div class="card-body">
+                <div class="row">
+                    {% for doc in documents %}
+                    <div class="col-md-6 mb-2">
+                        <div class="d-flex align-items-center p-2 border rounded">
+                            <i class="fas fa-file-alt fa-lg text-primary me-2"></i>
+                            <div>
+                                <strong>{{ doc.title }}</strong><br>
+                                <small class="text-muted">{{ doc.get_document_type_display }}</small>
+                            </div>
+                            <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary ms-auto" target="_blank"><i class="fas fa-download"></i></a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No documents uploaded</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Recent Attendance</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Subject</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in attendance %}
+                            <tr>
+                                <td>{{ record.date }}</td>
+                                <td>
+                                    <span class="badge bg-{% if record.status == 'present' %}success{% elif record.status == 'absent' %}danger{% elif record.status == 'late' %}warning{% else %}info{% endif %}">
+                                        {{ record.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ record.subject.name|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted">No attendance records</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Fee Payments</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Receipt</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td>{{ payment.receipt_number }}</td>
+                                <td>KSh {{ payment.amount_paid }}</td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td>{{ payment.payment_date|date }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">No payments recorded</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

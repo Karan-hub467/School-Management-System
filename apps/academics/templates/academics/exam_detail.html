@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}{{ exam.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ exam.name }} - {{ exam.class_grade.name }}</h1>
+    <div>
+        <a href="{% url 'exam_result_add' exam.id %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Result</a>
+        <a href="{% url 'exam_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-primary text-primary bg-opacity-10"><i class="fas fa-layer-group"></i></div>
+            <div class="stat-info"><h3>{{ exam.class_grade.name }}</h3><p>Class</p></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-success text-success bg-opacity-10"><i class="fas fa-calendar"></i></div>
+            <div class="stat-info"><h3>{{ exam.get_term_display }}</h3><p>{{ exam.academic_year }}</p></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-info text-info bg-opacity-10"><i class="fas fa-users"></i></div>
+            <div class="stat-info"><h3>{{ exam.total_students }}</h3><p>Students</p></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-warning text-warning bg-opacity-10"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-info"><h3>{{ exam.average_score|floatformat:1 }}</h3><p>Avg Score</p></div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Results</span>
+        <a href="{% url 'exam_result_add' exam.id %}" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Add Result</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Admission No</th>
+                        {% for subject in subjects %}
+                        <th>{{ subject.code }}</th>
+                        {% endfor %}
+                        <th>Total</th>
+                        <th>Average</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.user.get_full_name }}</td>
+                        <td>{{ student.admission_number }}</td>
+                        {% for subject in subjects %}
+                        {% with result=results|default:"" %}
+                        <td>
+                            {% for r in results %}
+                            {% if r.student_id == student.id and r.subject_id == subject.id %}
+                            {{ r.marks_obtained }} <span class="badge bg-{% if r.grade == 'A' %}success{% elif r.grade == 'F' %}danger{% else %}primary{% endif %}">{{ r.grade }}</span>
+                            {% endif %}
+                            {% endfor %}
+                        </td>
+                        {% endwith %}
+                        {% endfor %}
+                        <td><strong>{% with total=0 %}{% endwith %}</strong></td>
+                        <td>-</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="10" class="text-center text-muted">No students enrolled</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

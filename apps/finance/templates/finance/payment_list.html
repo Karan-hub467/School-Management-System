@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-hand-holding-usd"></i> Payments</h1>
+    <a href="{% url 'payment_add' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Record Payment</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Receipt</th>
+                        <th>Student</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Term</th>
+                        <th>Year</th>
+                        <th>Date</th>
+                        <th>Recorded By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td><strong>{{ p.receipt_number }}</strong></td>
+                        <td>{{ p.student.user.get_full_name }}</td>
+                        <td>KSh {{ p.amount_paid }}</td>
+                        <td><span class="badge bg-info">{{ p.get_payment_method_display }}</span></td>
+                        <td>{{ p.get_term_display }}</td>
+                        <td>{{ p.academic_year }}</td>
+                        <td>{{ p.payment_date|date:"d/m/Y" }}</td>
+                        <td>{{ p.recorded_by.get_full_name|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted">No payments</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}
+        <nav>
+            <ul class="pagination">
+                {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>{% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>{% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

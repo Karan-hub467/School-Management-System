@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
+    <span class="badge bg-primary fs-6">{{ user.get_role_display }}</span>
+</div>
+
+{% if user.is_admin or user.is_superuser %}
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_teachers }}</h3>
+                <p>Total Teachers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ attendance_today }}</h3>
+                <p>Attendance Today</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ average_performance|floatformat:1 }}%</h3>
+                <p>Avg Performance</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                Recent Announcements
+                <a href="{% url 'announcement_list' %}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% for announcement in recent_announcements %}
+                <div class="d-flex align-items-start mb-3 pb-3 border-bottom">
+                    <div class="me-3">
+                        <i class="fas fa-bullhorn fa-lg text-primary"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1">{{ announcement.title }}</h6>
+                        <p class="mb-0 text-muted small">{{ announcement.content|truncatewords:20 }}</p>
+                        <small class="text-muted">{{ announcement.created_at|timesince }} ago</small>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center mb-0">No recent announcements</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                Recent Payments
+                <a href="{% url 'payment_list' %}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Receipt</th>
+                                <th>Student</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in recent_payments %}
+                            <tr>
+                                <td>{{ payment.receipt_number }}</td>
+                                <td>{{ payment.student.user.get_full_name }}</td>
+                                <td>KSh {{ payment.amount_paid }}</td>
+                                <td>{{ payment.payment_date|date }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">No recent payments</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if user.is_teacher %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_students }}</h3>
+                <p>Students in my classes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ my_subjects.count }}</h3>
+                <p>Subjects assigned</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ my_classes.count }}</h3>
+                <p>Classes assigned</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-bullhorn"></i> Recent Announcements
+    </div>
+    <div class="card-body">
+        {% for announcement in recent_announcements %}
+        <div class="mb-3 pb-3 border-bottom">
+            <h6>{{ announcement.title }}</h6>
+            <p class="mb-1">{{ announcement.content|truncatewords:30 }}</p>
+            <small class="text-muted">{{ announcement.created_at|timesince }} ago by {{ announcement.created_by.get_full_name }}</small>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center mb-0">No announcements</p>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if user.is_student %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ my_class.name|default:"-" }}</h3>
+                <p>My Class</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-success bg-opacity-10 text-success">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ average_grade|floatformat:1 }}%</h3>
+                <p>Average Grade</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-info bg-opacity-10 text-info">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ attendance_count }}/{{ total_classes }}</h3>
+                <p>Classes Attended (7d)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-white shadow-sm">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                <i class="fas fa-money-bill"></i>
+            </div>
+            <div class="stat-info">
+                <h3>KSh {{ fee_balance|floatformat:0 }}</h3>
+                <p>Fee Balance</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        My Recent Results
+        <a href="{% url 'report_dashboard' %}" class="btn btn-sm btn-primary">Full Report</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Exam</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in my_results %}
+                    <tr>
+                        <td>{{ result.exam.name }}</td>
+                        <td>{{ result.subject.name }}</td>
+                        <td>{{ result.marks_obtained }}/{{ result.subject.max_marks }}</td>
+                        <td><span class="badge bg-{% if result.grade == 'A' %}success{% elif result.grade == 'F' %}danger{% else %}primary{% endif %}">{{ result.grade }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted">No results published yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if user.is_parent %}
+<div class="row g-4 mb-4">
+    {% for child in children %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-user-graduate"></i> {{ child.user.get_full_name }}</span>
+                <span class="badge bg-info">{{ child.class_grade.name }}</span>
+            </div>
+            <div class="card-body">
+                <p><strong>Admission No:</strong> {{ child.admission_number }}</p>
+                <p><strong>Section:</strong> {{ child.section.name|default:"-" }}</p>
+                <p><strong>Fee Balance:</strong> KSh {{ child.fee_balance }}</p>
+                <a href="{% url 'student_detail' child.id %}" class="btn btn-primary btn-sm">View Profile</a>
+                <a href="{% url 'report_card' child.id %}" class="btn btn-info btn-sm">Report Card</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <p class="text-muted mb-0">No children linked to your account.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
